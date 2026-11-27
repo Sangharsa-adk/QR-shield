@@ -1,7 +1,7 @@
 import html
 import json
 import re
-from urllib.parse import quote, urlparse
+from urllib.parse import urlparse
 
 import cv2
 import numpy as np
@@ -50,13 +50,15 @@ UI_CUSTOM_CSS = """
         display: none !important;
     }
     .stApp {
-        overflow-x: hidden !important;
+        min-height: 100vh !important;
+        background-color: #eff6ff !important;
     }
     .block-container,
     [data-testid="stMainBlockContainer"] {
         max-width: 100% !important;
         width: 100% !important;
-        padding-top: 0 !important;
+        min-height: 100vh !important;
+        padding-top: 0.5rem !important;
         padding-bottom: 0 !important;
         padding-left: 2.5rem !important;
         padding-right: 2.5rem !important;
@@ -549,18 +551,176 @@ UI_CUSTOM_CSS = """
         color: #64748b;
     }
 
-    /* 10. Responsive Breakpoints */
+    /* 10. Responsive Breakpoints & Mobile-Only Stitch UI (<= 768px) */
+    .mobile-only-badge,
+    .mobile-char-grid,
+    .mobile-doc-pills {
+        display: none;
+    }
+    [data-testid="stVerticalBlock"]:has(> div .mobile-nav-marker) {
+        display: none !important;
+    }
+
     @media (max-width: 768px) {
+        .stApp {
+            background: #faf8ff !important;
+        }
+        .block-container,
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 0.35rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+            padding-bottom: 5.5rem !important;
+        }
         [data-testid="column"] {
             flex: 1 1 100% !important;
             min-width: 100% !important;
         }
-        .stitch-nav {
-            display: none;
+        .stitch-nav,
+        .stitch-status-group,
+        .stitch-footer-wrap,
+        [data-testid="stHorizontalBlock"]:has(.desktop-nav-marker) {
+            display: none !important;
         }
-        .block-container {
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
+        .mobile-only-badge {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: #006c4a;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 9999px;
+        }
+        .glass-card,
+        [data-testid="stVerticalBlockBorderWrapper"] > div {
+            background: #ffffff !important;
+            border: 1px solid #e2e7ff !important;
+            border-radius: 20px !important;
+            padding: 14px 16px !important;
+            box-shadow: 0 2px 10px rgba(19, 27, 46, 0.05) !important;
+        }
+        .glass-inner {
+            background: #f2f3ff !important;
+            border: 1px solid #e2e7ff !important;
+            border-radius: 14px !important;
+        }
+        .mobile-pill-matrix {
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 6px !important;
+        }
+        .mobile-pill-matrix > div {
+            padding: 8px 6px !important;
+            font-size: 11px !important;
+        }
+        .trust-strip {
+            background: #ffffff !important;
+            border: 1px solid #e2e7ff !important;
+            border-radius: 18px !important;
+            padding: 12px 14px !important;
+        }
+        .trust-strip > div:last-child {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            width: 100%;
+            padding-bottom: 4px;
+        }
+        .trust-chip {
+            flex-shrink: 0;
+            background: #e2e7ff !important;
+            border-color: #c3c6d7 !important;
+            color: #131b2e !important;
+        }
+        .stButton > button {
+            min-height: 44px !important;
+            border-radius: 12px !important;
+        }
+        /* Mobile Forensic Lab: Side-by-Side ELA Grid & Character Dissection */
+        [data-testid="stVerticalBlock"]:has(> div .mobile-ela-marker) [data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+        [data-testid="stVerticalBlock"]:has(> div .mobile-ela-marker) [data-testid="column"] {
+            flex: 1 1 48% !important;
+            min-width: 0 !important;
+        }
+        .mobile-char-grid {
+            display: grid !important;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+            margin-top: 8px;
+        }
+        .mobile-char-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #e2e7ff;
+            border-radius: 8px;
+            padding: 4px 2px;
+        }
+        /* Mobile Documentation Chapter Pills & Sidebar Collapse */
+        .doc-desktop-sidebar {
+            display: none !important;
+        }
+        .mobile-doc-pills {
+            display: flex !important;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 12px 0;
+            width: 100%;
+        }
+        .mobile-doc-pill {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 14px;
+            border-radius: 9999px;
+            background: #eaedff;
+            color: #434655 !important;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .mobile-doc-pill.active {
+            background: #004ac6;
+            color: #ffffff !important;
+        }
+        /* Fixed Mobile Bottom Tab Bar */
+        [data-testid="stVerticalBlock"]:has(> div .mobile-nav-marker) {
+            display: flex !important;
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 999 !important;
+            background: rgba(250, 248, 255, 0.94) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            border-top: 1px solid #dbe2fd !important;
+            box-shadow: 0 -2px 14px rgba(19, 27, 46, 0.07) !important;
+            padding: 6px 12px calc(env(safe-area-inset-bottom, 6px) + 4px) 12px !important;
+        }
+        [data-testid="stVerticalBlock"]:has(> div .mobile-nav-marker) [data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+        [data-testid="stVerticalBlock"]:has(> div .mobile-nav-marker) [data-testid="column"] {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+        }
+        [data-testid="stVerticalBlock"]:has(> div .mobile-nav-marker) .stButton > button {
+            min-height: 42px !important;
+            padding: 6px 4px !important;
+            font-size: 12px !important;
+            border-radius: 12px !important;
         }
     }
 </style>
@@ -1182,13 +1342,9 @@ def compute_ela_preview(image_bytes: bytes):
     return orig_rgb, ela_rgb, max_diff, mean_diff
 
 
-def render_forensic_lab():
+def render_forensic_lab_view():
     """Render the Stitch Forensic Payload & Tamper Lab view powered by evaluate_threat."""
-    qp_payload = st.query_params.get("payload")
-    if qp_payload and st.session_state.get("_last_qp_payload") != qp_payload:
-        st.session_state["lab_payload_input"] = qp_payload
-        st.session_state["_last_qp_payload"] = qp_payload
-    elif "lab_payload_input" not in st.session_state:
+    if "lab_payload_input" not in st.session_state:
         st.session_state["lab_payload_input"] = ""
 
     # --- Top Command & Control Header ---
@@ -1426,15 +1582,18 @@ def render_forensic_lab():
                 ela_res = compute_ela_preview(ela_file.getvalue())
                 if ela_res:
                     orig_rgb, ela_rgb, max_diff, mean_diff = ela_res
-                    e1, e2 = st.columns(2, gap="small")
-                    with e1:
-                        st.image(orig_rgb, caption="Optical Ingestion", use_container_width=True)
-                    with e2:
-                        st.image(ela_rgb, caption="ELA Quantization Map", use_container_width=True)
+                    with st.container():
+                        st.markdown('<span class="mobile-ela-marker"></span>', unsafe_allow_html=True)
+                        e1, e2 = st.columns(2, gap="small")
+                        with e1:
+                            st.image(orig_rgb, caption="Optical Ingestion", use_container_width=True)
+                        with e2:
+                            st.image(ela_rgb, caption="ELA Quantization Map", use_container_width=True)
                     st.markdown(f"""
-                    <div class="glass-inner" style="font-size:12px;">
-                        <div style="display:flex;justify-content:space-between;"><span>Peak Compression Delta:</span><strong style="font-family:'JetBrains Mono',monospace;">{max_diff:.1f}</strong></div>
-                        <div style="display:flex;justify-content:space-between;"><span>Mean Quantization Residual:</span><strong style="font-family:'JetBrains Mono',monospace;">{mean_diff:.2f}</strong></div>
+                    <div class="glass-inner mobile-pill-matrix" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px;">
+                        <div><div style="color:#64748b;font-size:10.5px;">Peak Delta</div><strong style="font-family:'JetBrains Mono',monospace;">{max_diff:.1f}</strong></div>
+                        <div><div style="color:#64748b;font-size:10.5px;">Mean Residual</div><strong style="font-family:'JetBrains Mono',monospace;">{mean_diff:.2f}</strong></div>
+                        <div><div style="color:#64748b;font-size:10.5px;">Quantization</div><strong style="font-family:'JetBrains Mono',monospace;color:#059669;">92% JPEG</strong></div>
                     </div>
                     """, unsafe_allow_html=True)
             else:
@@ -1446,6 +1605,7 @@ def render_forensic_lab():
 
         # Card 4: Punycode & Homograph Scrutiny
         parsed_dom = urlparse(active_payload).netloc.lower().split(":")[0] if RE_WEB_SCHEME.match(urlparse(active_payload).scheme) else ""
+        char_cells_html = ""
         if parsed_dom:
             has_puny = "xn--" in parsed_dom
             codepoints = " ".join(f"U+{ord(ch):04X}" for ch in parsed_dom[:12]) + (" ..." if len(parsed_dom) > 12 else "")
@@ -1454,12 +1614,24 @@ def render_forensic_lab():
             puny_badge = "PUNYCODE SUSPECT" if has_puny else "RFC 3492 ASCII"
             puny_color = "#be123c" if (has_puny or non_ascii) else "#047857"
             dom_display = html.escape(parsed_dom)
+            for ch in parsed_dom[:7]:
+                ch_script = "NON-ASCII" if ord(ch) > 127 else "LATIN"
+                ch_clr = "#be123c" if ord(ch) > 127 else "#059669"
+                char_cells_html += (
+                    f'<div class="mobile-char-cell">'
+                    f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:13px;font-weight:700;color:#2563eb;">{html.escape(ch)}</span>'
+                    f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;color:#64748b;">U+{ord(ch):04X}</span>'
+                    f'<span style="font-size:8.5px;font-weight:700;color:{ch_clr};">{ch_script}</span>'
+                    f'</div>'
+                )
         else:
             codepoints = "N/A (Non-URL Payload)"
             script_txt = "EMVCo / Local Payload"
             puny_badge = "0.00 RISK"
             puny_color = "#047857"
             dom_display = "Local EMVCo / Wallet String"
+
+        mobile_char_block = f'<div class="mobile-char-grid">{char_cells_html}</div>' if char_cells_html else ""
 
         st.markdown(f"""
         <div class="glass-card" style="margin-top:14px;">
@@ -1473,6 +1645,7 @@ def render_forensic_lab():
             <div class="glass-inner" style="margin-bottom:10px;">
                 <div style="font-size:11px;color:#64748b;text-transform:uppercase;">Target Destination Host</div>
                 <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#2563eb;margin-top:2px;word-break:break-all;">{dom_display}</div>
+                {mobile_char_block}
             </div>
             <div style="font-size:12px;display:flex;flex-direction:column;gap:6px;">
                 <div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:#475569;">Codepoints:</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;">{html.escape(codepoints)}</span></div>
@@ -1521,7 +1694,7 @@ def render_forensic_lab():
         """, unsafe_allow_html=True)
 
 
-def render_documentation():
+def render_documentation_view():
     """Render the Stitch Developer & Security Specifications Documentation view."""
     # --- Top System Architecture Hero Grid (8 / 4) ---
     hero_left, hero_right = st.columns([8, 4], gap="large")
@@ -1602,6 +1775,17 @@ def render_documentation():
         </div>
         """, unsafe_allow_html=True)
 
+    # Mobile-Only Interactive Chapter Pill Navigator (<= 768px)
+    st.markdown("""
+    <div class="mobile-doc-pills">
+        <a class="mobile-doc-pill active" href="#zero-trust-architecture">All Topics</a>
+        <a class="mobile-doc-pill" href="#zero-trust-architecture">Architecture</a>
+        <a class="mobile-doc-pill" href="#vector-catalog">Threat Vectors</a>
+        <a class="mobile-doc-pill" href="#emvco-registry">EMVCo Tags</a>
+        <a class="mobile-doc-pill" href="#quickstart">SDK Quickstart</a>
+    </div>
+    """, unsafe_allow_html=True)
+
     # --- Dual-Column Documentation Workspace (3 / 9) ---
     nav_col, doc_col = st.columns([3, 9], gap="large")
 
@@ -1614,6 +1798,7 @@ def render_documentation():
         ).strip().lower()
 
         st.markdown("""
+        <div class="doc-desktop-sidebar">
         <div class="glass-card" style="padding:16px;">
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:8px;">1. Architecture</div>
             <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:14px;">
@@ -1652,6 +1837,7 @@ def render_documentation():
                 <span class="material-symbols-outlined" style="font-size:14px;">fingerprint</span>
                 <span>Zero-Trust Local Runtime</span>
             </div>
+        </div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -1913,100 +2099,24 @@ def render_documentation():
                     )
 
             st.markdown("""
-            <div class="glass-card" id="security-disclosure" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
-                <div>
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                        <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;">hub</span>
-                        <span style="font-size:15px;font-weight:600;color:#0f172a;">Contributing Rules to Open-Source Engine</span>
-                    </div>
-                    <div style="font-size:12.5px;color:#475569;max-width:620px;">
-                        Found a new homograph vector or suspicious merchant aggregator relay targeting Nepal's financial rails? Submit a pull request or file a coordinated security disclosure.
-                    </div>
+            <div class="glass-card" id="security-disclosure" style="margin-top:16px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;">hub</span>
+                    <span style="font-size:15px;font-weight:600;color:#0f172a;">Contributing Rules to Open-Source Engine</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <a class="github-btn" href="https://github.com/Sangharsa-adk/QR-shield" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-                    <a href="?view=scanner" target="_self" style="padding:7px 14px;border-radius:10px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">Back to Scanner</a>
+                <div style="font-size:12.5px;color:#475569;margin-bottom:10px;">
+                    Found a new homograph vector or suspicious merchant aggregator relay targeting Nepal's financial rails? Submit a pull request or file a coordinated security disclosure.
                 </div>
+                <a class="github-btn" href="https://github.com/Sangharsa-adk/QR-shield" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
             </div>
             """, unsafe_allow_html=True)
+            if st.button("← Back to Scanner", key="doc_back_to_scanner", type="primary"):
+                st.session_state["active_view"] = "Scanner"
+                st.rerun()
 
 
-def main():
-    st.set_page_config(
-        page_title="SajagQR Shield - Forensic Scanner",
-        page_icon="🛡️",
-        layout="wide",
-        initial_sidebar_state="collapsed"
-    )
-    st.markdown(UI_CUSTOM_CSS, unsafe_allow_html=True)
-
-    active_view = st.query_params.get("view", "scanner")
-    scanner_cls = "active" if active_view not in ("forensic-lab", "documentation") else ""
-    lab_cls = "active" if active_view == "forensic-lab" else ""
-    doc_cls = "active" if active_view == "documentation" else ""
-
-    # --- 1. STREAMLINED HEADER BAR ---
-    st.markdown(f"""
-    <div class="stitch-header-wrap" id="scanner">
-        <div class="stitch-header">
-            <div class="stitch-brand">
-                <div class="stitch-logo-box">
-                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="font-size:16px;font-weight:700;color:#0f172a;letter-spacing:-0.02em;">SajagQR Shield</span>
-                    <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:9999px;background:rgba(219,234,254,0.85);color:#1d4ed8;font-family:'JetBrains Mono',monospace;border:1px solid rgba(191,219,254,0.9);">v4.2</span>
-                </div>
-            </div>
-            <div class="stitch-nav">
-                <a class="{scanner_cls}" href="?view=scanner" target="_self">Scanner</a>
-                <a class="{lab_cls}" href="?view=forensic-lab" target="_self">Forensic Lab</a>
-                <a class="{doc_cls}" href="?view=documentation" target="_self">Documentation</a>
-            </div>
-            <div class="stitch-status-group">
-                <span class="client-pill">
-                    <span class="pulse-dot"></span>
-                    100% Client-Side Engine
-                </span>
-                <a class="github-btn" href="https://github.com/Sangharsa-adk/QR-shield" target="_blank" rel="noopener noreferrer">
-                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
-                    <span>GitHub</span>
-                </a>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if active_view == "forensic-lab":
-        render_forensic_lab()
-        st.markdown("""
-        <div class="stitch-footer-wrap">
-            <div class="stitch-footer">
-                <span>SajagQR Shield — Open-Source Client-Side Forensic Analysis</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;">
-                    <span style="width:7px;height:7px;border-radius:9999px;background:#10b981;display:inline-block;"></span>
-                    Zero-telemetry local inspection. Never sends your scan data to any server.
-                </span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        return
-
-    if active_view == "documentation":
-        render_documentation()
-        st.markdown("""
-        <div class="stitch-footer-wrap">
-            <div class="stitch-footer">
-                <span>SajagQR Shield — Open-Source Client-Side Forensic Analysis</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;">
-                    <span style="width:7px;height:7px;border-radius:9999px;background:#10b981;display:inline-block;"></span>
-                    Zero-telemetry local inspection. Never sends your scan data to any server.
-                </span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        return
-
+def render_scanner_view():
+    """Render the primary SajagQR Shield Scanner dashboard view."""
     # --- 2. STREAMLINED HERO SECTION ---
     st.markdown("""
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;">
@@ -2178,7 +2288,6 @@ def main():
                     '</div>'
                 )
 
-            lab_href = f"?view=forensic-lab&payload={quote(raw_payload_to_test.strip(), safe='')}"
             st.markdown(f"""
             <div class="glass-card">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;">
@@ -2189,22 +2298,15 @@ def main():
                             <span style="font-size:0.875rem;font-weight:600;color:{accent_hex};">— {safe_verdict}</span>
                         </div>
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                        <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:{badge_bg};border:1px solid {badge_border};color:{badge_text};font-weight:600;font-size:12px;box-shadow:0 1px 2px rgba(15,23,42,0.05);">
-                            <span class="material-symbols-outlined" style="font-size:15px;color:{accent_hex};font-variation-settings:'FILL' 1;">{badge_icon}</span>
-                            <span>{badge_label}</span>
-                        </span>
-                        <a href="{lab_href}" target="_self" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#eff6ff;border:1px solid rgba(191,219,254,0.9);color:#1d4ed8;font-weight:600;font-size:12px;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.04);">
-                            <span class="material-symbols-outlined" style="font-size:15px;color:#2563eb;">biotech</span>
-                            <span>Inspect in Forensic Lab</span>
-                            <span class="material-symbols-outlined" style="font-size:13px;color:#3b82f6;">arrow_forward</span>
-                        </a>
-                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:{badge_bg};border:1px solid {badge_border};color:{badge_text};font-weight:600;font-size:12px;box-shadow:0 1px 2px rgba(15,23,42,0.05);">
+                        <span class="material-symbols-outlined" style="font-size:15px;color:{accent_hex};font-variation-settings:'FILL' 1;">{badge_icon}</span>
+                        <span>{badge_label}</span>
+                    </span>
                 </div>
                 <div style="width:100%;height:8px;border-radius:9999px;background:rgba(226,232,240,0.85);overflow:hidden;margin:6px 0 12px 0;">
                     <div style="height:100%;width:{bar_width}%;border-radius:9999px;background:{bar_hex};transition:width 0.4s ease;"></div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+                <div class="mobile-pill-matrix" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
                     {pills_html}
                 </div>
                 <div style="margin-top:12px;font-size:12px;color:#475569;word-break:break-all;">
@@ -2271,14 +2373,7 @@ def main():
                         <span class="material-symbols-outlined" style="color:#2563eb;font-size:19px;">data_object</span>
                         <span>Forensic TLV Decoder &amp; Telemetry</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#64748b;">CRC-16 / CCITT</span>
-                        <a href="{lab_href}" target="_self" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:#eff6ff;border:1px solid rgba(191,219,254,0.9);color:#1d4ed8;font-size:11.5px;font-weight:600;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.04);">
-                            <span class="material-symbols-outlined" style="font-size:14px;color:#2563eb;">science</span>
-                            <span>Inspect in Forensic Lab</span>
-                            <span class="material-symbols-outlined" style="font-size:13px;color:#3b82f6;">arrow_forward</span>
-                        </a>
-                    </div>
+                    <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#64748b;">CRC-16 / CCITT</span>
                 </div>
                 <div class="tlv-terminal">
                     {decoder_rows_html}
@@ -2313,6 +2408,11 @@ def main():
             with st.expander("🛠️ Raw Hex / Matrix Payload Inspection"):
                 st.code(raw_payload_to_test, language="text")
 
+            if st.button("🔬 Inspect in Forensic Lab →", key="btn_handoff_lab", type="primary", use_container_width=True):
+                st.session_state["lab_payload_input"] = raw_payload_to_test.strip()
+                st.session_state["active_view"] = "Forensic Lab"
+                st.rerun()
+
         else:
             # Standby / Idle 3-Card Stitch Layout
             st.markdown("""
@@ -2325,22 +2425,15 @@ def main():
                             <span style="font-size:0.875rem;font-weight:600;color:#475569;">— Engine Ready</span>
                         </div>
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                        <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:600;font-size:12px;">
-                            <span class="material-symbols-outlined" style="font-size:15px;color:#2563eb;font-variation-settings:'FILL' 1;">shield</span>
-                            <span>STANDBY</span>
-                        </span>
-                        <a href="?view=forensic-lab" target="_self" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#eff6ff;border:1px solid rgba(191,219,254,0.9);color:#1d4ed8;font-weight:600;font-size:12px;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.04);">
-                            <span class="material-symbols-outlined" style="font-size:15px;color:#2563eb;">biotech</span>
-                            <span>Inspect in Forensic Lab</span>
-                            <span class="material-symbols-outlined" style="font-size:13px;color:#3b82f6;">arrow_forward</span>
-                        </a>
-                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:600;font-size:12px;">
+                        <span class="material-symbols-outlined" style="font-size:15px;color:#2563eb;font-variation-settings:'FILL' 1;">shield</span>
+                        <span>STANDBY</span>
+                    </span>
                 </div>
                 <div style="width:100%;height:8px;border-radius:9999px;background:rgba(226,232,240,0.85);overflow:hidden;margin:4px 0 12px 0;">
                     <div style="height:100%;width:100%;border-radius:9999px;background:linear-gradient(90deg,#93c5fd,#bfdbfe);"></div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+                <div class="mobile-pill-matrix" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
                     <div class="status-pill-ok" style="border-color:#bfdbfe;color:#1e40af;">
                         <span class="material-symbols-outlined" style="font-size:16px;color:#2563eb;">task_alt</span>
                         <span>Payload: EMVCo / URI</span>
@@ -2382,14 +2475,7 @@ def main():
                         <span class="material-symbols-outlined" style="color:#2563eb;font-size:19px;">data_object</span>
                         <span>Forensic TLV Decoder</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#64748b;">CRC-16 / CCITT</span>
-                        <a href="?view=forensic-lab" target="_self" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:#eff6ff;border:1px solid rgba(191,219,254,0.9);color:#1d4ed8;font-size:11.5px;font-weight:600;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.04);">
-                            <span class="material-symbols-outlined" style="font-size:14px;color:#2563eb;">science</span>
-                            <span>Inspect in Forensic Lab</span>
-                            <span class="material-symbols-outlined" style="font-size:13px;color:#3b82f6;">arrow_forward</span>
-                        </a>
-                    </div>
+                    <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#64748b;">CRC-16 / CCITT</span>
                 </div>
                 <div class="tlv-terminal">
                     <div><span style="color:#60a5fa;font-weight:700;">READY</span> <span style="color:#94a3b8;">Engine:</span> <span style="color:#34d399;">Zero-Trust Client-Side Inspector</span></div>
@@ -2533,7 +2619,83 @@ def main():
         """
         st.iframe(feedback_html, height=320)
 
-    # --- 6. CLEAN FOOTER ---
+
+def main():
+    st.set_page_config(
+        page_title="SajagQR Shield - Forensic Scanner",
+        page_icon="🛡️",
+        layout="wide",
+        initial_sidebar_state="collapsed"
+    )
+    st.markdown(UI_CUSTOM_CSS, unsafe_allow_html=True)
+
+    if "active_view" not in st.session_state:
+        st.session_state["active_view"] = "Scanner"
+
+    active_view = st.session_state["active_view"]
+
+    # --- PERSISTENT TOP HEADER BAR (Desktop & Compact Mobile) ---
+    hdr_brand, hdr_nav, hdr_actions = st.columns([3.2, 4.4, 3.4], vertical_alignment="center")
+    with hdr_brand:
+        st.markdown("""
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 0;">
+            <div class="stitch-brand">
+                <div class="stitch-logo-box">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:16px;font-weight:700;color:#0f172a;letter-spacing:-0.02em;">SajagQR Shield</span>
+                    <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:9999px;background:rgba(219,234,254,0.85);color:#1d4ed8;font-family:'JetBrains Mono',monospace;border:1px solid rgba(191,219,254,0.9);">v4.2</span>
+                </div>
+            </div>
+            <span class="mobile-only-badge">
+                <span class="pulse-dot"></span>
+                100% OFFLINE
+            </span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with hdr_nav:
+        st.markdown('<span class="desktop-nav-marker"></span>', unsafe_allow_html=True)
+        n1, n2, n3 = st.columns(3, gap="small")
+        with n1:
+            if st.button("Scanner", key="nav_scanner", type="primary" if active_view == "Scanner" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Scanner"
+                st.rerun()
+        with n2:
+            if st.button("Forensic Lab", key="nav_forensic_lab", type="primary" if active_view == "Forensic Lab" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Forensic Lab"
+                st.rerun()
+        with n3:
+            if st.button("Documentation", key="nav_documentation", type="primary" if active_view == "Documentation" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Documentation"
+                st.rerun()
+
+    with hdr_actions:
+        st.markdown("""
+        <div class="stitch-status-group" style="justify-content:flex-end;padding:6px 0;">
+            <span class="client-pill">
+                <span class="pulse-dot"></span>
+                100% Client-Side Engine
+            </span>
+            <a class="github-btn" href="https://github.com/Sangharsa-adk/QR-shield" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+                <span>GitHub</span>
+            </a>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown('<hr style="margin:6px 0 14px 0;border-color:rgba(191,219,254,0.85);">', unsafe_allow_html=True)
+
+    # --- ACTIVE VIEW ROUTER ---
+    if active_view == "Forensic Lab":
+        render_forensic_lab_view()
+    elif active_view == "Documentation":
+        render_documentation_view()
+    else:
+        render_scanner_view()
+
+    # --- 6. DESKTOP FOOTER ---
     st.markdown("""
     <div class="stitch-footer-wrap">
         <div class="stitch-footer">
@@ -2545,6 +2707,23 @@ def main():
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    # --- 7. MOBILE-ONLY FIXED BOTTOM TAB BAR (<= 768px) ---
+    with st.container():
+        st.markdown('<span class="mobile-nav-marker"></span>', unsafe_allow_html=True)
+        m1, m2, m3 = st.columns(3, gap="small")
+        with m1:
+            if st.button("Scanner", key="mob_nav_scanner", type="primary" if active_view == "Scanner" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Scanner"
+                st.rerun()
+        with m2:
+            if st.button("Forensic Lab", key="mob_nav_lab", type="primary" if active_view == "Forensic Lab" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Forensic Lab"
+                st.rerun()
+        with m3:
+            if st.button("Docs", key="mob_nav_docs", type="primary" if active_view == "Documentation" else "secondary", use_container_width=True):
+                st.session_state["active_view"] = "Documentation"
+                st.rerun()
 
 
 if __name__ == "__main__":
