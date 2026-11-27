@@ -2032,82 +2032,80 @@ def main():
     raw_payload_to_test = None
 
     # LEFT COLUMN: QR Scanner & Input Glass Card
-    with col_input:
-        with st.container(border=True):
-            st.markdown("""
-            <div class="card-header-row">
-                <div class="card-header-title">
-                    <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;">qr_code_scanner</span>
-                    <span>QR Scanner &amp; Input</span>
-                </div>
-                <span class="card-header-badge">Offline Ready</span>
+    with col_input, st.container(border=True):
+        st.markdown("""
+        <div class="card-header-row">
+            <div class="card-header-title">
+                <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;">qr_code_scanner</span>
+                <span>QR Scanner &amp; Input</span>
             </div>
-            """, unsafe_allow_html=True)
+            <span class="card-header-badge">Offline Ready</span>
+        </div>
+        """, unsafe_allow_html=True)
 
-            tab_upload, tab_url, tab_camera = st.tabs(["Upload", "Scan URL", "Camera"])
+        tab_upload, tab_url, tab_camera = st.tabs(["Upload", "Scan URL", "Camera"])
 
-            with tab_upload:
-                up_file = st.file_uploader(
-                    "Drop payment QR image here (PNG, JPG, WebP)",
-                    type=["png", "jpg", "jpeg", "webp"],
-                    label_visibility="collapsed"
-                )
-                if up_file:
-                    input_provided = True
-                    st.session_state.pop("quick_sample_payload", None)
-                    with st.spinner("Decoding matrix..."):
-                        raw_payload_to_test = safe_decode_qr(up_file.getvalue())
-                    st.image(up_file, caption="Uploaded QR Artifact", width="stretch")
-
-            with tab_url:
-                manual_url = st.text_area(
-                    "Paste EMVCo String or Payment URL",
-                    placeholder="00020101021126540014com.fonepay.qr... or https://esewa-verification.net/login",
-                    height=110,
-                    key="manual_payload_input"
-                )
-                inspect_clicked = st.button("Inspect Payload", key="inspect_url_btn", type="primary")
-                if (manual_url and manual_url.strip()) or inspect_clicked:
-                    if manual_url and manual_url.strip():
-                        input_provided = True
-                        st.session_state.pop("quick_sample_payload", None)
-                        raw_payload_to_test = manual_url.strip()
-
-            with tab_camera:
-                st.markdown("""
-                <div class="glass-subtle" style="text-align:center;margin-bottom:10px;font-size:12px;color:#475569;">
-                    <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;display:block;margin-bottom:4px;">videocam</span>
-                    In-memory client-side webcam feed. Zero frames recorded or transmitted.
-                </div>
-                """, unsafe_allow_html=True)
-                cam_snap = st.camera_input("Position QR code in center of frame")
-                if cam_snap:
-                    input_provided = True
-                    st.session_state.pop("quick_sample_payload", None)
-                    with st.spinner("Decoding matrix..."):
-                        raw_payload_to_test = safe_decode_qr(cam_snap.getvalue())
-                    st.image(cam_snap, caption="Live Frame Capture", width="stretch")
-
-            # Quick-Test Samples Bar
-            st.markdown("""
-            <div style="border-top:1px solid rgba(219,234,254,0.9);margin-top:14px;padding-top:10px;margin-bottom:6px;">
-                <span style="font-size:12px;font-weight:600;color:#64748b;">Quick Test Samples:</span>
-            </div>
-            """, unsafe_allow_html=True)
-            q_col1, q_col2, q_col3 = st.columns([1, 1, 0.7])
-            with q_col1:
-                if st.button("Safe QR", key="btn_sample_safe", type="secondary", use_container_width=True):
-                    st.session_state["quick_sample_payload"] = SAMPLE_SAFE_NEPALQR
-            with q_col2:
-                if st.button("Quishing Alert", key="btn_sample_alert", type="secondary", use_container_width=True):
-                    st.session_state["quick_sample_payload"] = SAMPLE_QUISHING_ALERT
-            with q_col3:
-                if st.button("Clear", key="btn_sample_clear", type="secondary", use_container_width=True):
-                    st.session_state.pop("quick_sample_payload", None)
-
-            if not raw_payload_to_test and st.session_state.get("quick_sample_payload"):
+        with tab_upload:
+            up_file = st.file_uploader(
+                "Drop payment QR image here (PNG, JPG, WebP)",
+                type=["png", "jpg", "jpeg", "webp"],
+                label_visibility="collapsed"
+            )
+            if up_file:
                 input_provided = True
-                raw_payload_to_test = st.session_state["quick_sample_payload"]
+                st.session_state.pop("quick_sample_payload", None)
+                with st.spinner("Decoding matrix..."):
+                    raw_payload_to_test = safe_decode_qr(up_file.getvalue())
+                st.image(up_file, caption="Uploaded QR Artifact", width="stretch")
+
+        with tab_url:
+            manual_url = st.text_area(
+                "Paste EMVCo String or Payment URL",
+                placeholder="00020101021126540014com.fonepay.qr... or https://esewa-verification.net/login",
+                height=110,
+                key="manual_payload_input"
+            )
+            st.button("Inspect Payload", key="inspect_url_btn", type="primary")
+            if manual_url and manual_url.strip():
+                input_provided = True
+                st.session_state.pop("quick_sample_payload", None)
+                raw_payload_to_test = manual_url.strip()
+
+        with tab_camera:
+            st.markdown("""
+            <div class="glass-subtle" style="text-align:center;margin-bottom:10px;font-size:12px;color:#475569;">
+                <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;display:block;margin-bottom:4px;">videocam</span>
+                In-memory client-side webcam feed. Zero frames recorded or transmitted.
+            </div>
+            """, unsafe_allow_html=True)
+            cam_snap = st.camera_input("Position QR code in center of frame")
+            if cam_snap:
+                input_provided = True
+                st.session_state.pop("quick_sample_payload", None)
+                with st.spinner("Decoding matrix..."):
+                    raw_payload_to_test = safe_decode_qr(cam_snap.getvalue())
+                st.image(cam_snap, caption="Live Frame Capture", width="stretch")
+
+        # Quick-Test Samples Bar
+        st.markdown("""
+        <div style="border-top:1px solid rgba(219,234,254,0.9);margin-top:14px;padding-top:10px;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:600;color:#64748b;">Quick Test Samples:</span>
+        </div>
+        """, unsafe_allow_html=True)
+        q_col1, q_col2, q_col3 = st.columns([1, 1, 0.7])
+        with q_col1:
+            if st.button("Safe QR", key="btn_sample_safe", type="secondary", use_container_width=True):
+                st.session_state["quick_sample_payload"] = SAMPLE_SAFE_NEPALQR
+        with q_col2:
+            if st.button("Quishing Alert", key="btn_sample_alert", type="secondary", use_container_width=True):
+                st.session_state["quick_sample_payload"] = SAMPLE_QUISHING_ALERT
+        with q_col3:
+            if st.button("Clear", key="btn_sample_clear", type="secondary", use_container_width=True):
+                st.session_state.pop("quick_sample_payload", None)
+
+        if not raw_payload_to_test and st.session_state.get("quick_sample_payload"):
+            input_provided = True
+            raw_payload_to_test = st.session_state["quick_sample_payload"]
 
     # RIGHT COLUMN: Threat Telemetry & Analysis Glass Cards
     with col_telemetry:
