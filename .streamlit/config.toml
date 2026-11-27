@@ -9,8 +9,8 @@ headless = true
 
 [theme]
 base = "light"
-primaryColor = "#b45309"              # Aged amber / antique brass accent
-backgroundColor = "#f7f4ed"           # Warm cream / antique parchment paper
-secondaryBackgroundColor = "#ede8db"  # Deeper textured vellum / card tone
-textColor = "#292524"                 # Warm sepia / charcoal ink
-font = "serif"                        # Archival typography
+primaryColor = "#2563eb"              # Blue 600 primary accent
+backgroundColor = "#eff6ff"           # Soft ice blue base
+secondaryBackgroundColor = "#dbeafe"  # Light sky blue secondary surface
+textColor = "#1e293b"                 # Slate 800
+font = "sans serif"                   # Inter / modern sans-serif
