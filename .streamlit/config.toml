@@ -8,9 +8,9 @@ gatherUsageStats = false
 headless = true
 
 [theme]
-base = "light"
-primaryColor = "#b45309"              # Aged amber / antique brass accent
-backgroundColor = "#f7f4ed"           # Warm cream / antique parchment paper
-secondaryBackgroundColor = "#ede8db"  # Deeper textured vellum / card tone
-textColor = "#292524"                 # Warm sepia / charcoal ink
-font = "serif"                        # Archival typography
+base = "dark"
+primaryColor = "#2563eb"              # Brand Blue accent
+backgroundColor = "#070d1b"           # Deep Navy Canvas
+secondaryBackgroundColor = "#0f172a"  # Slate Surface / Card tone
+textColor = "#f1f5f9"                 # Slate 100 ink
+font = "sans serif"                   # Clean Inter / JetBrains Mono UI
