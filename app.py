@@ -1,6 +1,8 @@
+import base64
 import html
 import json
 import re
+from pathlib import Path
 from urllib.parse import urlparse
 
 import cv2
@@ -2073,10 +2075,19 @@ Detects open-redirect chains, lookalike Punycode domains, and tampered physical 
 """, unsafe_allow_html=True)
 
 
+def _load_brand_logo_uri() -> str:
+    """Return a base64 data URI for assets/favicon.png so the header logo renders reliably."""
+    favicon_path = Path(__file__).resolve().parent / "assets" / "favicon.png"
+    if not favicon_path.is_file():
+        return ""
+    encoded = base64.b64encode(favicon_path.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
+
+
 def main():
     st.set_page_config(
-        page_title="SajagQR Shield - Forensic Scanner",
-        page_icon="🛡️",
+        page_title="SajagQR Shield | Threat Forensics",
+        page_icon="assets/favicon.png",
         layout="wide",
         initial_sidebar_state="collapsed"
     )
@@ -2092,10 +2103,18 @@ def main():
 
     # --- SINGLE TOP HEADER BAR WITH INTEGRATED NAVIGATION ---
     brand_col, nav_col, right_col = st.columns([2.2, 5.4, 2.4], gap="small", vertical_alignment="center")
+    logo_uri = _load_brand_logo_uri()
+    logo_img = (
+        f'<img src="{logo_uri}" alt="SajagQR Shield" '
+        f'style="height: 34px; width: 34px; border-radius: 6px; object-fit: contain;" />'
+        if logo_uri
+        else "🛡️"
+    )
     with brand_col:
-        st.markdown("""
+        st.markdown(f"""
 <div class="stitch-brand">
-<span>🛡️ SajagQR Shield</span>
+{logo_img}
+<span>SajagQR Shield</span>
 <span class="stitch-version">v4.2</span>
 </div>
 """, unsafe_allow_html=True)
